@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>3D Cube Portfolio · NEXUSWAVE GLOBAL</title>
+  <!-- Google Fonts: clean modern sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none; /* prevents accidental selection while rotating */
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #f5f7fc 0%, #eef2f8 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 1.5rem;
+    }
+
+    /* clean subtle background pattern */
+    body::before {
+      content: '';
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 40px 40px;
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* main container: centers the 3d cube */
+    .scene {
+      width: 320px;
+      height: 320px;
+      perspective: 1200px;
+      perspective-origin: 50% 50%;
+      position: relative;
+      z-index: 10;
+      margin: 0 auto;
+    }
+
+    /* cube wrapper with smooth transitions */
+    .cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      cursor: grab;
+    }
+
+    .cube:active {
+      cursor: grabbing;
+    }
+
+    /* common face styling — clean white glassmorphism */
+    .face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-radius: 0rem;
+      border: 1px solid rgba(203, 213, 225, 0.6);
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255,255,255,0.8);
+      overflow: hidden;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      transition: all 0.25s ease;
+      transform-style: preserve-3d;
+      backface-visibility: visible;
+    }
+
+    /* inner content styling for each face */
+    .face-content {
+      padding: 1.8rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.5), rgba(248,250,252,0.9));
+      border-radius: 1.8rem;
+      transition: all 0.25s;
+    }
+
+    .face:hover .face-content {
+      background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(241,245,249,0.95));
+    }
+
+    .icon-img {
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+      margin-bottom: 1.2rem;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.06));
+      transition: transform 0.2s ease;
+    }
+
+    .face:hover .icon-img {
+      transform: scale(1.02);
+    }
+
+    .face-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #1e293b, #334155);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .face-sub {
+      font-size: 0.7rem;
+      color: #5b6e8c;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-top: 1px solid rgba(148, 163, 184, 0.3);
+      display: inline-block;
+      padding-top: 0.6rem;
+      margin-top: 0.2rem;
+    }
+
+    /* positions for cube faces (3D) */
+    .front  { transform: translateZ(160px); }
+    .back   { transform: rotateY(180deg) translateZ(160px); }
+    .right  { transform: rotateY(90deg) translateZ(160px); }
+    .left   { transform: rotateY(-90deg) translateZ(160px); }
+    .top    { transform: rotateX(90deg) translateZ(160px); }
+    .bottom { transform: rotateX(-90deg) translateZ(160px); }
+
+    /* profile-header section above cube - clean white theme */
+    .profile-info {
+      text-align: center;
+      margin-bottom: 2rem;
+      animation: fadeUp 0.7s ease-out;
+      position: relative;
+      z-index: 10;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .name {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .contact-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-top: 0.8rem;
+    }
+
+    .contact-chip {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+      padding: 0.4rem 1.1rem;
+      border-radius: 60px;
+      font-size: 0.8rem;
+      color: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .contact-chip:hover {
+      background: white;
+      border-color: #94a3b8;
+      transform: translateY(-1px);
+    }
+
+    /* drag hint & footer - clean */
+    .drag-hint {
+      text-align: center;
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: #5b6e8c;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(4px);
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      display: inline-block;
+      width: auto;
+      letter-spacing: 0.3px;
+      z-index: 10;
+      position: relative;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+      color: #6b7b93;
+      z-index: 10;
+      position: relative;
+    }
+
+    /* responsiveness: smaller cube on mobile */
+    @media (max-width: 680px) {
+      .scene {
+        width: 260px;
+        height: 260px;
+      }
+      .front, .back, .right, .left, .top, .bottom {
+        transform: translateZ(130px);
+      }
+      .back { transform: rotateY(180deg) translateZ(130px); }
+      .right { transform: rotateY(90deg) translateZ(130px); }
+      .left { transform: rotateY(-90deg) translateZ(130px); }
+      .top { transform: rotateX(90deg) translateZ(130px); }
+      .bottom { transform: rotateX(-90deg) translateZ(130px); }
+      
+      .icon-img {
+        width: 52px;
+        height: 52px;
+      }
+      .face-title {
+        font-size: 1.1rem;
+      }
+      .face-sub {
+        font-size: 0.6rem;
+      }
+      .name {
+        font-size: 1.6rem;
+      }
+      .contact-chip {
+        font-size: 0.7rem;
+        padding: 0.3rem 0.9rem;
+      }
+      .drag-hint {
+        margin-top: 1.5rem;
+      }
+    }
+
+    /* hover effect for faces - clean subtle */
+    .face {
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .face:hover {
+      border-color: rgba(100, 116, 139, 0.5);
+      box-shadow: 0 24px 40px -16px rgba(0, 0, 0, 0.15);
+    }
+
+    /* make links active region full face */
+    .face-link {
+      text-decoration: none;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* center wrapper */
+    .wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <!-- Profile header: name, contact, email -->
+  <div class="profile-info">
+    <div class="name">Jeffrey Canlas</div>
+    <div class="contact-bar">
+      <div class="contact-chip">📧 jeffreycanlas0401@gmail.com</div>
+      <div class="contact-chip">📞 +63 991 5970 162</div>
+      <div class="contact-chip">🌍 Manila / Philippines</div>
+    </div>
+  </div>
+<br><br><br><br><br><br>
+  <!-- 3D CUBE CONTAINER: 6 faces (5 project cards + 1 profile face) -->
+  <div class="scene">
+    <div class="cube" id="interactiveCube">
+      <!-- FACE 0: FRONT → PRIMETALK ACADEMY MAIN PAGE -->
+      <a href="#" class="face front face-link" id="face-prime-main" target="_blank" rel="noopener noreferrer">
+        <div class="face-content">
+          <img src="pt-icon.png" 
+               alt="PrimeTalk Academy" class="icon-img"
+               onerror="this.src='https://placehold.co/70x70/e2e8f0/475569?text=PT'">
+          <div class="face-title">PRIMETALK ACADEMY</div>
+          <div class="face-sub">Main Page · flagship hub</div>
+        </div>
+      </a>
+
+      <!-- FACE 1: RIGHT → PRIMETALK ACADEMY (ADS) -->
+      <a href="#" class="face right face-link" id="face-prime-ads" target="_blank" rel="noopener noreferrer">
+        <div class="face-content">
+          <img src="liam-character.jpg" 
+               alt="PrimeTalk Ads" class="icon-img"
+               onerror="this.src='https://placehold.co/70x70/e2e8f0/475569?text=ADS'">
+          <div class="face-title">PRIMETALK ACADEMY</div>
+          <div class="face-sub">Ads · campaigns & media</div>
+        </div>
+      </a>
+
+      <!-- FACE 2: BACK → NEXUSWAVE GLOBAL -->
+      <a href="https://nexuswaveglobal.github.io/page/" class="face back face-link" id="face-nexuswave" target="_blank" rel="noopener noreferrer">
+        <div class="face-content">
+          <img src="nwglogo.white.png" 
+               alt="NEXUSWAVE GLOBAL" class="icon-img"
+               onerror="this.src='https://placehold.co/70x70/dbeafe/4338ca?text=NW'">
+          <div class="face-title">NEXUSWAVE GLOBAL</div>
+          <div class="face-sub">Innovation ecosystem · digital</div>
+        </div>
+      </a>
+
+      <!-- FACE 3: LEFT → TOUCH OF GOLD FACEBOOK PAGE -->
+      <a href="#" class="face left face-link" id="face-gold-fb" target="_blank" rel="noopener noreferrer">
+        <div class="face-content">
+          <img src="TOG 3D logo.png" 
+               alt="Touch of Gold" class="icon-img"
+               onerror="this.src='https://placehold.co/70x70/fef08a/854d0e?text=GOLD'">
+          <div class="face-title">TOUCH OF GOLD</div>
+          <div class="face-sub">Facebook Page · golden community</div>
+        </div>
+      </a>
+
+      <!-- FACE 4: TOP → CREATIVE STUDIO / PORTFOLIO (5th project) -->
+      <a href="#" class="face top face-link" id="face-studio" target="_blank" rel="noopener noreferrer">
+        <div class="face-content">
+          <img src="https://placehold.co/70x70/f3e8ff/9333ea?text=⚡&font=montserrat" 
+               alt="" class="icon-img"
+               onerror="this.src='https://placehold.co/70x70/ede9fe/6d28d9?text=CS'">
+          <div class="face-title">BLANK SPACE</div>
+          <div class="face-sub">Hire Me</div>
+        </div>
+      </a>
+
+      <!-- FACE 5: BOTTOM → profile / contact info (extra side) -->
+      <div class="face bottom">
+        <div class="face-content" style="justify-content: center;">
+          <div style="font-size: 2rem; margin-bottom: 0.75rem;">📁</div>
+          <div class="face-title" style="font-size: 1.1rem; background: linear-gradient(135deg, #1e293b, #475569); background-clip:text; -webkit-background-clip:text;">My Portfolio</div>
+          <div class="face-sub" style="text-transform: none;">Jeffrey Canlas</div>
+          <div style="margin-top: 0.8rem; font-size: 0.65rem; color:#64748b;">https://jcanlasdesigns.github.io/portfolio/
+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <br><br><br><br><br><br><br>
+  
+  <div class="drag-hint">
+    ✦ drag to rotate the 3D cube ✦ each side is a project link
+  </div>
+  <div class="footer">
+    <span>click any face → opens project in new tab</span>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // 🔗 UPDATE THESE 5 URLS WITH YOUR ACTUAL PROJECT LINKS:
+  // ============================================================
+  const PRIMETALK_MAIN_URL     = "https://www.primetalkacademy.com";      // main page
+  const PRIMETALK_ADS_URL      = "https://www.primetalkacademy.com/ads";  // ads campaign
+  const NEXUSWAVE_GLOBAL_URL   = "https://nexuswaveglobal.github.io/page/";           // NexusWave global
+  const TOUCH_OF_GOLD_FB_URL   = "https://www.facebook.com/profile.php?id=61572406076205";   // Touch of Gold FB page
+  const CREATIVE_STUDIO_URL    = "https://jcanlasdesigns.github.io/portfolio/";    // 5th project (creative studio)
+  // ============================================================
+
+  // assign URLs to each face link
+  document.getElementById('face-prime-main').href = PRIMETALK_MAIN_URL;
+  document.getElementById('face-prime-ads').href = PRIMETALK_ADS_URL;
+  document.getElementById('face-nexuswave').href = NEXUSWAVE_GLOBAL_URL;
+  document.getElementById('face-gold-fb').href = TOUCH_OF_GOLD_FB_URL;
+  document.getElementById('face-studio').href = CREATIVE_STUDIO_URL;
+
+  // ----------------------------------------------
+  // 3D CUBE DRAG INTERACTION (mouse + touch)
+  // ----------------------------------------------
+  const cube = document.getElementById('interactiveCube');
+  let isDragging = false;
+  let startX, startY;
+  let currentAngleX = 0;   // rotation around Y axis (horizontal)
+  let currentAngleY = 0;   // rotation around X axis (vertical)
+  let targetAngleX = 0;
+  let targetAngleY = 0;
+
+  // apply smooth transform with requestAnimationFrame for fluidity
+  function updateCubeTransform() {
+    // use lerp for smooth follow (easing)
+    currentAngleX += (targetAngleX - currentAngleX) * 0.12;
+    currentAngleY += (targetAngleY - currentAngleY) * 0.12;
+    
+    cube.style.transform = `rotateX(${currentAngleY}deg) rotateY(${currentAngleX}deg)`;
+    requestAnimationFrame(updateCubeTransform);
+  }
+  updateCubeTransform();
+
+  // mouse events for desktop drag
+  function onPointerStart(e) {
+    e.preventDefault();
+    isDragging = true;
+    const clientX = e.clientX ?? (e.touches ? e.touches[0].clientX : 0);
+    const clientY = e.clientY ?? (e.touches ? e.touches[0].clientY : 0);
+    startX = clientX;
+    startY = clientY;
+    cube.style.transition = 'none';
+  }
+
+  function onPointerMove(e) {
+    if (!isDragging) return;
+    e.preventDefault();
+    const clientX = e.clientX ?? (e.touches ? e.touches[0].clientX : 0);
+    const clientY = e.clientY ?? (e.touches ? e.touches[0].clientY : 0);
+    const deltaX = clientX - startX;
+    const deltaY = clientY - startY;
+    
+    // sensitivity: rotate horizontally and vertically
+    targetAngleX += deltaX * 0.8;
+    targetAngleY -= deltaY * 0.6;
+    
+    // keep vertical rotation within reasonable range for better UX
+    targetAngleY = Math.min(50, Math.max(-50, targetAngleY));
+    targetAngleX = targetAngleX % 360;
+    
+    startX = clientX;
+    startY = clientY;
+  }
+
+  function onPointerEnd() {
+    isDragging = false;
+    cube.style.transition = 'transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1)';
+  }
+
+  // mouse
+  cube.addEventListener('mousedown', onPointerStart);
+  window.addEventListener('mousemove', onPointerMove);
+  window.addEventListener('mouseup', onPointerEnd);
+  
+  // touch events for mobile (enables 3d cube rotation on phones)
+  cube.addEventListener('touchstart', onPointerStart, { passive: false });
+  window.addEventListener('touchmove', onPointerMove, { passive: false });
+  window.addEventListener('touchend', onPointerEnd);
+
+  // prevent default context menu on cube
+  cube.addEventListener('contextmenu', (e) => e.preventDefault());
+  
+  // small snap to show initial front face slightly tilted for better view
+  setTimeout(() => {
+    targetAngleX = 12;
+    targetAngleY = 6;
+  }, 200);
+  
+  console.log("✅ 3D cube ready: 5 project faces + 1 profile face. Drag to rotate, each side is a project link.");
+</script>
+
+
+</body>
+</html>
